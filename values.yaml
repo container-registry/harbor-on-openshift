@@ -1,0 +1,134 @@
+# Harbor on OpenShift - values.yaml
+# Namespace: vad1mo-dev
+
+expose:
+  type: ingress
+  tls:
+    enabled: true
+    certSource: secret
+    secret:
+      secretName: ""  # Empty = use OpenShift default
+  ingress:
+    hosts:
+      core: harbor-vad1mo-dev.apps.rm1.0a51.p1.openshiftapps.com
+    className: ""
+    annotations:
+      route.openshift.io/termination: edge
+
+externalURL: https://harbor-vad1mo-dev.apps.rm1.0a51.p1.openshiftapps.com
+
+persistence:
+  enabled: true
+  resourcePolicy: "keep"
+  persistentVolumeClaim:
+    registry:
+      storageClass: "gp3"
+      accessMode: ReadWriteOnce
+      size: 10Gi
+    jobservice:
+      jobLog:
+        storageClass: "gp3"
+        accessMode: ReadWriteOnce
+        size: 1Gi
+    database:
+      storageClass: "gp3"
+      accessMode: ReadWriteOnce
+      size: 5Gi
+    trivy:
+      storageClass: "gp3"
+      accessMode: ReadWriteOnce
+      size: 5Gi
+  imageChartStorage:
+    type: filesystem
+    filesystem:
+      rootdirectory: /storage
+
+harborAdminPassword: "Harbor12345"  # Change this!
+
+imagePullSecrets:
+  - name: harbor-pull-secret
+
+redis:
+  type: external
+  external:
+    addr: "redis-valkey:6379"
+
+nginx:
+  replicas: 1
+
+portal:
+  replicas: 1
+  image:
+    repository: 8gears.container-registry.com/8gcr/harbor-portal
+    tag: v2.14.1
+
+core:
+  replicas: 1
+  image:
+    repository: 8gears.container-registry.com/8gcr/harbor-core
+    tag: v2.14.1
+
+jobservice:
+  replicas: 1
+  maxJobWorkers: 5
+  image:
+    repository: 8gears.container-registry.com/8gcr/harbor-jobservice
+    tag: v2.14.1
+
+registry:
+  replicas: 1
+  registry:
+    image:
+      repository: 8gears.container-registry.com/8gcr/harbor-registry
+      tag: v2.14.1
+  controller:
+    image:
+      repository: 8gears.container-registry.com/8gcr/harbor-registryctl
+      tag: v2.14.1
+
+trivy:
+  enabled: true
+  replicas: 1
+  image:
+    repository: 8gears.container-registry.com/8gcr/trivy-adapter
+    tag: v2.14.1
+
+exporter:
+  image:
+    repository: 8gears.container-registry.com/8gcr/harbor-exporter
+    tag: v2.14.1
+
+database:
+  type: external
+  external:
+    host: "postgres"
+    port: "5432"
+    username: "harbor"
+    password: "changeit"
+    coreDatabase: "registry"
+    sslmode: "disable"
+  maxIdleConns: "1"
+  maxOpenConns: "20"
+
+# Pod Security Context - let OpenShift SCC assign UIDs dynamically
+podSecurityContext:
+  enabled: false
+
+containerSecurityContext:
+  runAsUser: null
+  privileged: false
+  allowPrivilegeEscalation: false
+  seccompProfile:
+    type: RuntimeDefault
+  runAsNonRoot: false
+  capabilities:
+    drop:
+      - ALL
+
+internalTLS:
+  enabled: false
+
+logLevel: info
+
+metrics:
+  enabled: false

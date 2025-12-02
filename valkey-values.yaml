@@ -1,0 +1,31 @@
+# Valkey (Redis) values for OpenShift
+# Chart: valkey/valkey version 0.8.1
+
+replicaCount: 1
+
+auth:
+  enabled: false
+
+dataStorage:
+  enabled: false
+
+resources:
+  requests:
+    memory: 256Mi
+    cpu: 100m
+
+# OpenShift-compatible security context
+# Disable pod-level security context to let OpenShift SCC assign UIDs
+podSecurityContext:
+  fsGroup: null
+  runAsUser: null
+  runAsGroup: null
+
+securityContext:
+  runAsNonRoot: false
+  runAsUser: null
+
+initContainer:
+  securityContext:
+    runAsNonRoot: false
+    runAsUser: null
